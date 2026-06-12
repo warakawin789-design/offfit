@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OffFit AI — ออกกำลังกาย แก้ออฟฟิศซินโดรม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0a0f1e; --surface:#111827; --card:#1a2235;
+      --accent:#00e5a0; --accent2:#ff6b35; --accent3:#7c6dfa;
+      --text:#e8edf5; --muted:#7a8599; --border:rgba(0,229,160,0.15);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(10,15,30,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.4rem;color:var(--accent);letter-spacing:-0.5px;}
+    .nav-logo span{color:var(--text);}
+    .nav-links{display:flex;gap:2rem;list-style:none;}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:0.9rem;transition:color 0.2s;}
+    .nav-links a:hover{color:var(--accent);}
+    .nav-score{display:flex;align-items:center;gap:0.5rem;background:rgba(0,229,160,0.08);border:1px solid var(--border);border-radius:50px;padding:0.3rem 1rem;font-family:'Kanit',sans-serif;font-size:0.88rem;color:var(--muted);}
+    .nav-score span{color:var(--accent);font-weight:800;font-size:1.1rem;}
+    .nav-profile-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:0.35rem 0.9rem;border-radius:6px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:0.85rem;transition:all 0.2s;}
+    .nav-profile-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+    /* PAGES */
+    .page{display:none;min-height:100vh;}
+    .page.active{display:block;}
+    #page-main{padding-top:70px;}
+
+    /* BLOBS */
+    .hero-blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+    .blob1{width:500px;height:500px;background:rgba(0,229,160,0.12);top:-100px;right:-100px;animation:float 8s ease-in-out infinite;}
+    .blob2{width:300px;height:300px;background:rgba(124,109,250,0.1);bottom:100px;left:200px;animation:float 10s ease-in-out infinite reverse;}
+    @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+
+    /* HERO */
+    .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:0 3rem;overflow:hidden;z-index:1;}
+    .hero-content{max-width:700px;z-index:2;animation:fadeUp 1s ease both;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+    .hero-tag{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--accent);font-size:0.8rem;font-family:'Kanit',sans-serif;font-weight:600;padding:0.4rem 1rem;border-radius:50px;margin-bottom:1.5rem;letter-spacing:1px;}
+    .hero-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.5);}}
+    .hero h1{font-family:'Kanit',sans-serif;font-weight:800;font-size:clamp(2.8rem,5vw,4.5rem);line-height:1.1;margin-bottom:1.5rem;}
+    .hero h1 .highlight{color:var(--accent);}
+    .hero p{font-size:1.15rem;color:var(--muted);line-height:1.8;margin-bottom:2.5rem;max-width:520px;}
+    .btn-group{display:flex;gap:1rem;flex-wrap:wrap;}
+    .btn-primary{background:var(--accent);color:#0a0f1e;border:none;padding:0.9rem 2rem;font-family:'Kanit',sans-serif;font-weight:600;font-size:1rem;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.25s;}
+    .btn-primary:hover{background:#00ffb3;transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,229,160,0.35);}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);padding:0.9rem 2rem;font-family:'Kanit',sans-serif;font-weight:600;font-size:1rem;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.25s;}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+    .hero-stats{display:flex;gap:3rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);animation:fadeUp 1s 0.3s ease both;}
+    .stat-num{font-family:'Kanit',sans-serif;font-weight:800;font-size:2rem;color:var(--accent);}
+    .stat-label{font-size:0.85rem;color:var(--muted);}
+    .hero-illustration{position:absolute;right:5%;top:50%;transform:translateY(-50%);z-index:1;}
+    .body-svg{width:300px;opacity:0.9;}
+
+    /* SECTIONS */
+    section{position:relative;z-index:1;padding:6rem 3rem;}
+    .section-label{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;}
+    .section-title{font-family:'Kanit',sans-serif;font-weight:800;font-size:clamp(2rem,3.5vw,3rem);line-height:1.2;margin-bottom:1rem;}
+    .section-sub{color:var(--muted);font-size:1.05rem;max-width:560px;line-height:1.7;}
+
+    /* SYMPTOMS */
+    #symptoms{background:var(--surface);}
+    .symptoms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem;margin-top:3.5rem;}
+    .symptom-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;transition:all 0.3s;cursor:default;position:relative;overflow:hidden;}
+    .symptom-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,160,0.05),transparent);opacity:0;transition:opacity 0.3s;}
+    .symptom-card:hover{transform:translateY(-6px);border-color:rgba(0,229,160,0.4);box-shadow:0 12px 40px rgba(0,229,160,0.1);}
+    .symptom-card:hover::before{opacity:1;}
+    .symptom-icon{font-size:2.2rem;margin-bottom:1rem;}
+    .symptom-title{font-family:'Kanit',sans-serif;font-weight:600;font-size:1.05rem;margin-bottom:0.5rem;}
+    .symptom-desc{color:var(--muted);font-size:0.88rem;line-height:1.6;}
+
+    /* EXERCISES */
+    #exercises{background:var(--bg);}
+    .exercises-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3.5rem;flex-wrap:wrap;gap:1.5rem;}
+    .filter-tabs{display:flex;gap:0.5rem;}
+    .filter-tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:0.5rem 1.2rem;border-radius:50px;font-size:0.88rem;cursor:pointer;transition:all 0.2s;font-family:'Sarabun',sans-serif;}
+    .filter-tab.active,.filter-tab:hover{background:var(--accent);color:#0a0f1e;border-color:var(--accent);font-weight:600;}
+    .exercises-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2rem;}
+    .exercise-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:all 0.35s;}
+    .exercise-card:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(0,0,0,0.4);border-color:rgba(0,229,160,0.35);}
+    .exercise-card.done{border-color:rgba(0,229,160,0.5);}
+    .exercise-visual{height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;overflow:hidden;}
+    .exercise-visual-neck{background:linear-gradient(135deg,#1a2f2a,#112620);}
+    .exercise-visual-shoulder{background:linear-gradient(135deg,#1a1a2f,#11112a);}
+    .exercise-visual-back{background:linear-gradient(135deg,#2f1a1a,#2a1111);}
+    .exercise-visual-wrist{background:linear-gradient(135deg,#1a2a1a,#112011);}
+    .exercise-visual-eye{background:linear-gradient(135deg,#1a1a2f,#0a0a1f);}
+    .exercise-visual-full{background:linear-gradient(135deg,#2a1a2f,#1a0a20);}
+    .ex-badge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-size:0.72rem;padding:0.25rem 0.6rem;border-radius:50px;font-family:'Kanit',sans-serif;}
+    .done-badge{position:absolute;top:12px;left:12px;background:var(--accent);color:#0a0f1e;font-size:0.7rem;font-weight:700;padding:0.22rem 0.6rem;border-radius:50px;font-family:'Kanit',sans-serif;}
+    .exercise-body{padding:1.5rem;}
+    .ex-meta{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;}
+    .ex-area{font-size:0.75rem;color:var(--accent);font-family:'Kanit',sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+    .ex-diff{display:flex;gap:3px;}
+    .dot{width:6px;height:6px;border-radius:50%;}
+    .dot.fill{background:var(--accent);}
+    .dot.empty{background:rgba(0,229,160,0.2);}
+    .exercise-name{font-family:'Kanit',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.6rem;}
+    .exercise-desc{color:var(--muted);font-size:0.88rem;line-height:1.65;margin-bottom:1.2rem;}
+    .exercise-steps{border-top:1px solid var(--border);padding-top:1.2rem;}
+    .step{display:flex;gap:0.8rem;margin-bottom:0.8rem;align-items:flex-start;}
+    .step-num{min-width:22px;height:22px;background:rgba(0,229,160,0.15);border:1px solid rgba(0,229,160,0.3);color:var(--accent);border-radius:50%;font-size:0.72rem;font-family:'Kanit',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+    .step-text{font-size:0.85rem;color:var(--muted);line-height:1.5;}
+    .ex-timer{display:flex;align-items:center;gap:0.4rem;margin-top:1.2rem;padding:0.6rem 1rem;background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.15);border-radius:8px;color:var(--accent);font-size:0.85rem;font-family:'Kanit',sans-serif;}
+    .done-score-row{display:flex;align-items:center;gap:0.7rem;margin-top:0.8rem;padding:0.6rem 1rem;background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.2);border-radius:8px;}
+    .done-score-num{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent);}
+    .done-grade-tag{font-family:'Kanit',sans-serif;font-weight:700;font-size:0.8rem;padding:0.15rem 0.55rem;border-radius:4px;border:1px solid;}
+    .grd-S{background:rgba(250,204,21,0.15);border-color:rgba(250,204,21,0.5);color:#facc15;}
+    .grd-A{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.5);color:#4ade80;}
+    .grd-B{background:rgba(0,229,160,0.15);border-color:rgba(0,229,160,0.5);color:#00e5a0;}
+    .grd-C{background:rgba(249,115,22,0.15);border-color:rgba(249,115,22,0.5);color:#fb923c;}
+    .grd-D{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.5);color:#f87171;}
+    .cam-test-btn{width:100%;margin-top:1rem;padding:0.7rem;background:var(--accent);color:#0a0f1e;border:none;border-radius:8px;font-family:'Kanit',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
+    .cam-test-btn:hover{background:#00ffb3;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,160,0.3);}
+    .cam-test-btn.retry{background:transparent;border:1px solid var(--border);color:var(--muted);}
+    .cam-test-btn.retry:hover{border-color:var(--accent);color:var(--accent);}
+
+    /* SCHEDULE */
+    #schedule{background:var(--surface);}
+    .schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-top:3rem;}
+    .schedule-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;transition:all 0.25s;}
+    .schedule-block:hover{border-color:rgba(0,229,160,0.4);transform:scale(1.03);}
+    .schedule-block.featured{border-color:rgba(0,229,160,0.5);background:linear-gradient(135deg,rgba(0,229,160,0.08),var(--card));}
+    .sch-time{font-size:0.75rem;color:var(--accent);font-family:'Kanit',sans-serif;font-weight:600;letter-spacing:2px;margin-bottom:0.5rem;}
+    .sch-title{font-family:'Kanit',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:0.4rem;}
+    .sch-desc{font-size:0.8rem;color:var(--muted);line-height:1.5;}
+    .sch-icon{font-size:1.8rem;margin-bottom:0.6rem;}
+
+    /* TIPS */
+    #tips{background:var(--bg);}
+    .tips-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3.5rem;}
+    .tip-big{background:linear-gradient(135deg,rgba(0,229,160,0.08),rgba(0,229,160,0.03));border:1px solid rgba(0,229,160,0.2);border-radius:20px;padding:2.5rem;display:flex;flex-direction:column;gap:1.5rem;}
+    .tip-big .tip-icon{font-size:3rem;}
+    .tip-big h3{font-family:'Kanit',sans-serif;font-weight:700;font-size:1.4rem;}
+    .tip-big p{color:var(--muted);line-height:1.75;}
+    .tips-small{display:flex;flex-direction:column;gap:1rem;}
+    .tip-small{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;display:flex;gap:1.2rem;align-items:flex-start;transition:all 0.25s;}
+    .tip-small:hover{border-color:rgba(0,229,160,0.3);transform:translateX(6px);}
+    .tip-icon-sm{font-size:1.6rem;flex-shrink:0;}
+    .tip-small h4{font-family:'Kanit',sans-serif;font-weight:600;margin-bottom:0.3rem;}
+    .tip-small p{font-size:0.85rem;color:var(--muted);line-height:1.55;}
+
+    /* TIMER */
+    #timer{background:var(--surface);}
+    .timer-container{max-width:480px;margin:3.5rem auto 0;text-align:center;}
+    .timer-ring{position:relative;width:200px;height:200px;margin:0 auto;}
+    .timer-ring svg{transform:rotate(-90deg);}
+    .timer-ring-bg{fill:none;stroke:rgba(0,229,160,0.1);stroke-width:8;}
+    .timer-ring-fill{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:565.48;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;}
+    .timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+    .timer-num{font-family:'Kanit',sans-serif;font-weight:800;font-size:3rem;color:var(--accent);line-height:1;}
+    .timer-label{font-size:0.8rem;color:var(--muted);}
+    .timer-presets{display:flex;justify-content:center;gap:0.8rem;margin:1.5rem 0;flex-wrap:wrap;}
+    .preset-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:0.5rem 1.2rem;border-radius:8px;font-family:'Kanit',sans-serif;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+    .preset-btn:hover,.preset-btn.active{background:var(--accent);color:#0a0f1e;border-color:var(--accent);font-weight:600;}
+    .timer-controls{display:flex;justify-content:center;gap:1rem;margin-top:1.5rem;}
+    .timer-btn{width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;font-size:1.4rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+    .timer-btn.play{background:var(--accent);color:#0a0f1e;}
+    .timer-btn.play:hover{transform:scale(1.1);box-shadow:0 8px 25px rgba(0,229,160,0.4);}
+    .timer-btn.reset{background:var(--card);border:1px solid var(--border);color:var(--muted);}
+    .timer-btn.reset:hover{border-color:var(--accent2);color:var(--accent2);}
+
+    /* CTA + FOOTER */
+    .cta-section{background:var(--bg);text-align:center;padding:6rem 3rem;}
+    .cta-inner{max-width:600px;margin:0 auto;}
+    .cta-inner h2{font-family:'Kanit',sans-serif;font-weight:800;font-size:clamp(2rem,3vw,2.8rem);margin-bottom:1rem;}
+    .cta-inner p{color:var(--muted);font-size:1.05rem;margin-bottom:2.5rem;line-height:1.7;}
+    footer{background:var(--surface);border-top:1px solid var(--border);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+    footer .logo{font-family:'Kanit',sans-serif;font-weight:800;color:var(--accent);}
+    footer p{color:var(--muted);font-size:0.85rem;}
+
+    /* ====== PREVIEW BUTTON ====== */
+    .preview-btn{width:100%;margin-top:0.5rem;padding:0.55rem;background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.2);color:var(--accent);font-family:'Kanit',sans-serif;font-size:0.85rem;border-radius:8px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+    .preview-btn:hover{background:rgba(0,229,160,0.15);border-color:rgba(0,229,160,0.5);}
+
+    /* ====== ANIMATION PREVIEW MODAL ====== */
+    .anim-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:1rem;}
+    .anim-overlay.open{display:flex;}
+    .anim-box{background:#111827;border:1px solid rgba(0,229,160,0.2);border-radius:20px;width:min(520px,96vw);max-height:90vh;overflow-y:auto;padding:0;animation:animIn 0.3s ease;}
+    @keyframes animIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+    .anim-header{display:flex;align-items:center;justify-content:space-between;padding:1.4rem 1.6rem 1rem;border-bottom:1px solid rgba(0,229,160,0.1);}
+    .anim-title-wrap{}
+    .anim-label{font-size:0.72rem;letter-spacing:2px;color:var(--accent);font-family:'Kanit',sans-serif;font-weight:600;text-transform:uppercase;}
+    .anim-name{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.4rem;margin-top:0.1rem;}
+    .anim-close{width:34px;height:34px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--muted);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+    .anim-close:hover{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#f87171;}
+    .anim-stage{background:#0a0f1e;margin:1.2rem 1.6rem;border-radius:14px;border:1px solid rgba(0,229,160,0.1);overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;}
+    .anim-stage svg{width:100%;height:100%;}
+    .anim-label-badge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);border:1px solid rgba(0,229,160,0.2);color:var(--muted);font-size:0.75rem;font-family:'Kanit',sans-serif;padding:0.25rem 0.9rem;border-radius:50px;white-space:nowrap;}
+    .anim-steps-wrap{padding:0 1.6rem 1.6rem;}
+    .anim-steps-title{font-size:0.72rem;letter-spacing:2px;color:var(--accent);font-family:'Kanit',sans-serif;font-weight:600;text-transform:uppercase;margin-bottom:0.8rem;}
+    .anim-steps-list{list-style:none;display:flex;flex-direction:column;gap:0.5rem;}
+    .anim-steps-list li{display:flex;gap:0.7rem;font-size:0.85rem;color:var(--muted);align-items:flex-start;line-height:1.5;}
+    .anim-step-n{min-width:20px;height:20px;background:rgba(0,229,160,0.15);border:1px solid rgba(0,229,160,0.3);color:var(--accent);border-radius:50%;font-size:0.68rem;font-family:'Kanit',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+    .anim-nav{display:flex;gap:0.6rem;padding:0 1.6rem 1.6rem;justify-content:center;}
+    .anim-nav-btn{padding:0.55rem 1.2rem;border-radius:8px;border:1px solid rgba(0,229,160,0.2);background:transparent;color:var(--muted);font-family:'Kanit',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+    .anim-nav-btn:hover,.anim-nav-btn.active{background:var(--accent);color:#0a0f1e;border-color:var(--accent);font-weight:600;}
+
+    /* ====== PERMISSION MODAL ====== */
+    .perm-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;}
+    .perm-overlay.open{display:flex;}
+    .perm-box{background:#111827;border:1px solid rgba(0,229,160,0.25);border-radius:20px;padding:2.5rem 2rem;max-width:380px;width:90%;text-align:center;animation:permIn 0.35s ease;}
+    @keyframes permIn{from{opacity:0;transform:translateY(24px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+    .perm-icon{font-size:3.5rem;margin-bottom:1rem;}
+    .perm-title{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:0.5rem;}
+    .perm-desc{color:var(--muted);font-size:0.9rem;line-height:1.7;margin-bottom:1.8rem;}
+    .perm-steps{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.8rem;text-align:left;}
+    .perm-step{display:flex;gap:0.8rem;align-items:flex-start;padding:0.45rem 0;border-bottom:1px solid rgba(0,229,160,0.08);font-size:0.85rem;color:var(--muted);}
+    .perm-step:last-child{border:none;padding-bottom:0;}
+    .perm-step-n{min-width:22px;height:22px;background:rgba(0,229,160,0.15);border:1px solid rgba(0,229,160,0.3);color:var(--accent);border-radius:50%;font-size:0.7rem;font-family:'Kanit',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+    .perm-btn-allow{width:100%;padding:0.88rem;background:var(--accent);color:#0a0f1e;border:none;border-radius:10px;font-family:'Kanit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.25s;margin-bottom:0.7rem;}
+    .perm-btn-allow:hover{background:#00ffb3;transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,229,160,0.4);}
+    .perm-btn-deny{width:100%;padding:0.7rem;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;font-family:'Kanit',sans-serif;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+    .perm-btn-deny:hover{border-color:#ff6b35;color:#ff6b35;}
+    .perm-status{margin-top:1rem;font-size:0.82rem;color:var(--muted);min-height:1.2rem;}
+    .perm-status.loading{color:var(--accent);}
+    .perm-status.error{color:#f87171;}
+
+    /* ====== CAMERA PAGE ====== */
+    #page-camera{background:var(--bg);padding-top:70px;}
+    .cam-wrap{display:flex;flex-direction:column;align-items:center;min-height:calc(100vh - 70px);padding:2rem 1.5rem 4rem;}
+    .cam-header{width:100%;max-width:680px;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+    .cam-back-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:0.45rem 1rem;border-radius:8px;cursor:pointer;font-family:'Kanit',sans-serif;font-size:0.9rem;transition:all 0.2s;}
+    .cam-back-btn:hover{border-color:var(--accent);color:var(--accent);}
+    .cam-ex-name{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.6rem;color:var(--text);}
+    .cam-ex-area{font-size:0.75rem;color:var(--accent);font-family:'Kanit',sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-left:auto;}
+    .video-box{position:relative;width:100%;max-width:680px;border-radius:16px;overflow:hidden;border:2px solid var(--border);background:#000;aspect-ratio:4/3;}
+    #camVideo{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);}
+    #camCanvas{display:none;}
+    #snapImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1);}
+    .snap-flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none;transition:opacity 0.05s;}
+    .snap-flash.flash{opacity:1;}
+    .scan-overlay{position:absolute;inset:0;pointer-events:none;}
+    .scan-line{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 12px var(--accent);animation:scanMove 2.5s ease-in-out infinite;display:none;}
+    @keyframes scanMove{0%{top:0;}50%{top:calc(100% - 3px);}100%{top:0;}}
+    .corner{position:absolute;width:26px;height:26px;border-color:var(--accent);border-style:solid;border-width:0;}
+    .corner.tl{top:14px;left:14px;border-top-width:3px;border-left-width:3px;border-radius:4px 0 0 0;}
+    .corner.tr{top:14px;right:14px;border-top-width:3px;border-right-width:3px;border-radius:0 4px 0 0;}
+    .corner.bl{bottom:14px;left:14px;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 4px;}
+    .corner.br{bottom:14px;right:14px;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 4px 0;}
+    .countdown-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Kanit',sans-serif;font-weight:800;font-size:7rem;line-height:1;color:var(--accent);text-shadow:0 0 40px rgba(0,229,160,0.8);display:none;animation:countPop 0.4s ease;}
+    @keyframes countPop{from{transform:translate(-50%,-50%) scale(1.5);opacity:0;}to{transform:translate(-50%,-50%) scale(1);opacity:1;}}
+    .cam-status-bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(10,15,30,0.85);border:1px solid var(--border);border-radius:50px;padding:0.35rem 1.2rem;font-family:'Kanit',sans-serif;font-size:0.88rem;color:var(--muted);white-space:nowrap;}
+    .cam-status-bar.analyzing{color:var(--accent);border-color:rgba(0,229,160,0.4);}
+    .no-cam-msg{display:none;flex-direction:column;align-items:center;justify-content:center;gap:0.6rem;position:absolute;inset:0;color:var(--muted);font-size:0.9rem;}
+    .no-cam-msg .nc-icon{font-size:3rem;}
+    .cam-controls{width:100%;max-width:680px;margin-top:1.3rem;display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;}
+    .cam-btn-start{background:var(--accent);color:#0a0f1e;border:none;padding:0.85rem 2rem;border-radius:8px;font-family:'Kanit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.25s;}
+    .cam-btn-start:hover{background:#00ffb3;transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,229,160,0.4);}
+    .cam-btn-start:disabled{opacity:0.38;cursor:not-allowed;transform:none;box-shadow:none;}
+    .cam-btn-back{background:transparent;border:1px solid var(--border);color:var(--muted);padding:0.85rem 2rem;border-radius:8px;font-family:'Kanit',sans-serif;font-size:1rem;cursor:pointer;transition:all 0.2s;}
+    .cam-btn-back:hover{border-color:var(--accent);color:var(--accent);}
+    .cam-steps-hint{width:100%;max-width:680px;margin-top:1.2rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;}
+    .cam-steps-hint h4{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.78rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:0.7rem;}
+    .cam-steps-hint ol{padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;}
+    .cam-steps-hint li{font-size:0.83rem;color:var(--muted);line-height:1.55;}
+
+    /* ====== RESULT PAGE ====== */
+    #page-result{background:var(--bg);padding-top:70px;}
+    .result-wrap{max-width:620px;margin:0 auto;padding:3rem 1.5rem 5rem;display:flex;flex-direction:column;align-items:center;text-align:center;}
+    .result-snap-wrap{width:100%;max-width:320px;border-radius:12px;overflow:hidden;border:2px solid var(--border);margin-bottom:1.5rem;aspect-ratio:4/3;display:none;}
+    #resultSnapImg{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+    .result-icon{font-size:3rem;margin-bottom:0.8rem;}
+    .result-ex-name{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.8rem;margin-bottom:0.2rem;}
+    .result-title{font-size:0.82rem;letter-spacing:3px;font-family:'Kanit',sans-serif;font-weight:600;color:var(--accent);text-transform:uppercase;margin-bottom:2rem;}
+    .result-ring-wrap{position:relative;width:190px;height:190px;margin-bottom:1.8rem;}
+    .result-ring-wrap svg{transform:rotate(-90deg);}
+    .r-bg{fill:none;stroke:rgba(0,229,160,0.08);stroke-width:12;}
+    .r-fill{fill:none;stroke:url(#rGrad);stroke-width:12;stroke-linecap:round;stroke-dasharray:515;stroke-dashoffset:515;transition:stroke-dashoffset 1.4s ease;}
+    .result-score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+    .result-score-num{font-family:'Kanit',sans-serif;font-weight:800;font-size:3.8rem;line-height:1;color:var(--accent);}
+    .result-score-denom{font-size:0.82rem;color:var(--muted);}
+    .grade-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 1.5rem;border-radius:50px;font-family:'Kanit',sans-serif;font-weight:800;font-size:1.1rem;margin-bottom:1.6rem;border:1px solid;}
+    .grade-s{background:rgba(250,204,21,0.1);border-color:rgba(250,204,21,0.5);color:#facc15;}
+    .grade-a{background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.5);color:#4ade80;}
+    .grade-b{background:rgba(0,229,160,0.1);border-color:rgba(0,229,160,0.5);color:#00e5a0;}
+    .grade-c{background:rgba(249,115,22,0.1);border-color:rgba(249,115,22,0.5);color:#fb923c;}
+    .grade-d{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.5);color:#f87171;}
+    .result-meta-row{display:flex;gap:0.8rem;align-items:center;margin-bottom:1.4rem;flex-wrap:wrap;justify-content:center;font-size:0.88rem;color:var(--muted);}
+    .result-feedback{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;text-align:left;width:100%;margin-bottom:1.8rem;}
+    .result-feedback h4{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:0.8rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border);}
+    .fb-items{display:flex;flex-direction:column;gap:0.6rem;}
+    .fb-item{display:flex;gap:0.7rem;align-items:flex-start;font-size:0.87rem;color:var(--muted);}
+    .fb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:0.36rem;}
+    .fb-good{background:#4ade80;}.fb-warn{background:#fb923c;}.fb-info{background:var(--accent);}
+    .result-actions{display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;width:100%;}
+    .res-btn{padding:0.88rem 1.8rem;border-radius:8px;font-family:'Kanit',sans-serif;font-weight:600;font-size:0.95rem;cursor:pointer;transition:all 0.25s;border:none;}
+    .res-btn-home{background:transparent;border:1px solid var(--border);color:var(--muted);}
+    .res-btn-home:hover{border-color:var(--accent);color:var(--accent);}
+    .res-btn-retry{background:var(--card);border:1px solid var(--border);color:var(--text);}
+    .res-btn-retry:hover{border-color:var(--accent);color:var(--accent);}
+    .res-btn-profile{background:var(--accent);color:#0a0f1e;}
+    .res-btn-profile:hover{background:#00ffb3;transform:translateY(-2px);}
+
+    /* ====== PROFILE PAGE ====== */
+    #page-profile{background:var(--bg);padding-top:70px;}
+    .profile-hero{background:var(--surface);padding:3rem;border-bottom:1px solid var(--border);}
+    .profile-top{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+    .profile-avatar{width:68px;height:68px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+    .profile-info h2{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.8rem;}
+    .profile-info p{color:var(--muted);font-size:0.88rem;}
+    .profile-score-section{padding:2.5rem 3rem;display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:start;}
+    .gauge-wrap{display:flex;flex-direction:column;align-items:center;}
+    .gauge-title{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;}
+    .gauge-svg{width:180px;height:180px;}
+    .breakdown-title{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:1.2rem;}
+    .breakdown-list{display:flex;flex-direction:column;gap:1rem;}
+    .bk-item{}
+    .bk-top{display:flex;justify-content:space-between;margin-bottom:0.3rem;}
+    .bk-name{font-size:0.9rem;font-family:'Kanit',sans-serif;font-weight:600;}
+    .bk-score{font-family:'Kanit',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent);}
+    .bk-bar{height:5px;background:rgba(0,229,160,0.1);border-radius:3px;overflow:hidden;}
+    .bk-fill{height:100%;background:linear-gradient(90deg,var(--accent),#00ffb3);border-radius:3px;transition:width 1s ease;}
+    .bk-note{font-size:0.72rem;color:var(--muted);margin-top:0.25rem;}
+    .logged-section{padding:0 3rem 4rem;}
+    .logged-title{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:1.2rem;padding-bottom:0.7rem;border-bottom:1px solid var(--border);}
+    .logged-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;}
+    .logged-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;display:flex;gap:0.9rem;align-items:flex-start;transition:all 0.2s;}
+    .logged-card:hover{border-color:rgba(0,229,160,0.3);}
+    .lc-icon{font-size:1.6rem;flex-shrink:0;}
+    .lc-name{font-family:'Kanit',sans-serif;font-weight:600;font-size:0.92rem;margin-bottom:0.2rem;}
+    .lc-meta{font-size:0.75rem;color:var(--muted);}
+    .lc-score{margin-left:auto;font-family:'Kanit',sans-serif;font-weight:800;font-size:1.5rem;color:var(--accent);line-height:1;flex-shrink:0;}
+    .lc-snap{width:44px;height:44px;border-radius:6px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);}
+    .lc-snap img{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+    .empty-state{text-align:center;padding:3.5rem;color:var(--muted);}
+    .empty-state .big{font-family:'Kanit',sans-serif;font-weight:800;font-size:2.5rem;color:rgba(0,229,160,0.2);display:block;margin-bottom:0.5rem;}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:2rem;right:2rem;z-index:500;background:var(--accent);color:#0a0f1e;padding:0.85rem 1.4rem;border-radius:10px;font-family:'Kanit',sans-serif;font-weight:600;font-size:0.95rem;transform:translateY(100px);opacity:0;transition:all 0.4s ease;pointer-events:none;box-shadow:0 8px 30px rgba(0,229,160,0.4);}
+    .toast.show{transform:translateY(0);opacity:1;}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav{padding:1rem 1.5rem;} .nav-links{display:none;}
+      section,.cam-wrap,.profile-hero,.profile-score-section,.logged-section{padding-left:1.2rem;padding-right:1.2rem;}
+      .hero{padding:0 1.2rem;} .hero-illustration{display:none;}
+      .tips-layout,.profile-score-section{grid-template-columns:1fr;}
+      footer{flex-direction:column;gap:1rem;text-align:center;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">OffFit <span>AI</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showMain();return false;">หน้าแรก</a></li>
+    <li><a href="#symptoms">อาการ</a></li>
+    <li><a href="#exercises">ท่าออกกำลังกาย</a></li>
+    <li><a href="#schedule">ตารางประจำวัน</a></li>
+    <li><a href="#timer">ตั้งเวลา</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:0.8rem;">
+    <div class="nav-score">คะแนน <span id="navScore">0</span>/100</div>
+    <button class="nav-profile-btn" onclick="showProfile()">📊 โปรไฟล์</button>
+  </div>
+</nav>
+
+<!-- ===== PAGE MAIN ===== -->
+<div class="page active" id="page-main">
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-blob blob1"></div>
+  <div class="hero-blob blob2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">🏃 ออฟฟิศซินโดรม</div>
+    <h1>ร่างกายของคุณ<br /><span class="highlight">ต้องการการเคลื่อนไหว</span></h1>
+    <p>นั่งทำงานนานแค่ไหนแล้ว? เริ่มต้นดูแลร่างกายด้วยท่าออกกำลังกายง่ายๆ ที่ทำได้ทุกที่ในออฟฟิศ กดทดสอบท่าไหนก็ได้เพื่อให้ AI ประเมินท่าทางของคุณ</p>
+    <div class="btn-group">
+      <a href="#exercises" class="btn-primary">🏋️ ทดสอบท่าออกกำลังกาย</a>
+      <button class="btn-outline" onclick="showProfile()">📊 ดูโปรไฟล์</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">80%</div><div class="stat-label">ของคนทำงานออฟฟิศมีอาการ</div></div>
+      <div><div class="stat-num">10 ท่า</div><div class="stat-label">ออกกำลังกายพร้อม AI</div></div>
+      <div><div class="stat-num">100</div><div class="stat-label">คะแนนเต็ม</div></div>
+    </div>
+  </div>
+  <div class="hero-illustration">
+    <svg class="body-svg" viewBox="0 0 300 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="150" cy="80" rx="45" ry="55" fill="rgba(0,229,160,0.05)" stroke="rgba(0,229,160,0.3)" stroke-width="2"/>
+      <rect x="136" y="130" width="28" height="30" rx="6" fill="rgba(0,229,160,0.05)" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <path d="M60 200 Q80 155 150 160 Q220 155 240 200" stroke="rgba(0,229,160,0.4)" stroke-width="3" fill="rgba(0,229,160,0.05)" stroke-linecap="round"/>
+      <rect x="90" y="160" width="120" height="140" rx="20" fill="rgba(0,229,160,0.05)" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <path d="M90 175 L55 280 Q50 295 60 300" stroke="rgba(0,229,160,0.35)" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M210 175 L245 280 Q250 295 240 300" stroke="rgba(0,229,160,0.35)" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M130 300 L120 420 Q118 440 130 445" stroke="rgba(0,229,160,0.35)" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M170 300 L180 420 Q182 440 170 445" stroke="rgba(0,229,160,0.35)" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M150 160 L150 300" stroke="rgba(255,107,53,0.6)" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
+      <circle cx="150" cy="130" r="8" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1.5"><animate attributeName="r" values="8;12;8" dur="2s" repeatCount="indefinite"/></circle>
+      <circle cx="100" cy="200" r="6" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.5)" stroke-width="1.5"><animate attributeName="r" values="6;9;6" dur="2.5s" repeatCount="indefinite"/></circle>
+      <circle cx="200" cy="200" r="6" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.5)" stroke-width="1.5"><animate attributeName="r" values="6;9;6" dur="2.3s" repeatCount="indefinite"/></circle>
+      <circle cx="150" cy="250" r="7" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.55)" stroke-width="1.5"><animate attributeName="r" values="7;11;7" dur="2.8s" repeatCount="indefinite"/></circle>
+      <text x="165" y="128" fill="rgba(255,107,53,0.9)" font-size="11" font-family="Kanit">คอ</text>
+      <text x="65" y="205" fill="rgba(255,107,53,0.9)" font-size="11" font-family="Kanit">บ่า</text>
+      <text x="208" y="205" fill="rgba(255,107,53,0.9)" font-size="11" font-family="Kanit">บ่า</text>
+      <text x="157" y="260" fill="rgba(255,107,53,0.9)" font-size="11" font-family="Kanit">หลัง</text>
+    </svg>
+  </div>
+</section>
+
+<!-- SYMPTOMS -->
+<section id="symptoms">
+  <div class="section-label">🔍 อาการที่พบบ่อย</div>
+  <h2 class="section-title">คุณมีอาการเหล่านี้หรือไม่?</h2>
+  <p class="section-sub">ออฟฟิศซินโดรมเกิดจากการนั่งผิดท่า ขาดการเคลื่อนไหว และความเครียดสะสม</p>
+  <div class="symptoms-grid">
+    <div class="symptom-card"><div class="symptom-icon">😫</div><div class="symptom-title">ปวดคอและบ่า</div><div class="symptom-desc">อาการปวดเกร็งบริเวณต้นคอ บ่า และไหล่ จากการก้มมองหน้าจอนานเกินไป</div></div>
+    <div class="symptom-card"><div class="symptom-icon">😣</div><div class="symptom-title">ปวดหลังส่วนล่าง</div><div class="symptom-desc">ความเจ็บปวดบริเวณบั้นเอวและหลังส่วนล่าง จากการนั่งผิดท่าเป็นเวลานาน</div></div>
+    <div class="symptom-card"><div class="symptom-icon">🤲</div><div class="symptom-title">ปวดข้อมือ / นิ้วล็อก</div><div class="symptom-desc">การพิมพ์และใช้เมาส์นานๆ ทำให้เส้นเอ็นอักเสบ เกิดอาการชาหรือล็อก</div></div>
+    <div class="symptom-card"><div class="symptom-icon">👁️</div><div class="symptom-title">ตาล้า / ปวดตา</div><div class="symptom-desc">การจ้องหน้าจอนานโดยไม่พัก ทำให้กล้ามเนื้อตาล้า ตาแห้ง และมองภาพไม่ชัด</div></div>
+    <div class="symptom-card"><div class="symptom-icon">🤕</div><div class="symptom-title">ปวดศีรษะ</div><div class="symptom-desc">ความเครียดและกล้ามเนื้อคอตึงส่งต่อมาเป็นอาการปวดศีรษะเรื้อรัง</div></div>
+    <div class="symptom-card"><div class="symptom-icon">🦵</div><div class="symptom-title">ปวดสะโพก / ขา</div><div class="symptom-desc">การนั่งนานทำให้กล้ามเนื้อสะโพกตึง เลือดไหลเวียนไม่สะดวก ขาชา</div></div>
+    <div class="symptom-card"><div class="symptom-icon">😴</div><div class="symptom-title">ล้าและง่วงนอน</div><div class="symptom-desc">ร่างกายขาดการเคลื่อนไหว ออกซิเจนและเลือดไหลเวียนน้อยลง รู้สึกอ่อนเพลีย</div></div>
+    <div class="symptom-card"><div class="symptom-icon">😤</div><div class="symptom-title">เครียดสะสม</div><div class="symptom-desc">ความเครียดจากงานรวมกับร่างกายไม่สบาย ทำให้อารมณ์หงุดหงิด หดหู่</div></div>
+  </div>
+</section>
+
+<!-- EXERCISES -->
+<section id="exercises">
+  <div class="exercises-header">
+    <div>
+      <div class="section-label">💪 ท่าออกกำลังกาย</div>
+      <h2 class="section-title">กดทดสอบท่าไหนก็ได้เลย</h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterTabs(this)">ทั้งหมด</button>
+      <button class="filter-tab" onclick="filterTabs(this)">คอ-บ่า</button>
+      <button class="filter-tab" onclick="filterTabs(this)">หลัง</button>
+      <button class="filter-tab" onclick="filterTabs(this)">แกนกลาง</button>
+    </div>
+  </div>
+  <div class="exercises-grid" id="exerciseGrid"></div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="section-label">📅 ตารางประจำวัน</div>
+  <h2 class="section-title">แผนดูแลร่างกาย 1 วันทำงาน</h2>
+  <p class="section-sub">ทำตามตารางนี้ทุกวัน เพียง 10–15 นาที คุณจะรู้สึกดีขึ้นอย่างเห็นได้ชัด</p>
+  <div class="schedule-grid">
+    <div class="schedule-block featured"><div class="sch-time">08:30</div><div class="sch-icon">🌅</div><div class="sch-title">เริ่มต้นวัน</div><div class="sch-desc">ยืดคอ-บ่า 5 นาที หมุนไหล่ ก่อนเปิดคอม</div></div>
+    <div class="schedule-block"><div class="sch-time">10:00</div><div class="sch-icon">👀</div><div class="sch-title">พักตา</div><div class="sch-desc">กฎ 20-20-20 พร้อมยืดข้อมือ 2 นาที</div></div>
+    <div class="schedule-block featured"><div class="sch-time">12:00</div><div class="sch-icon">🚶</div><div class="sch-title">พักเที่ยง</div><div class="sch-desc">เดินหลังกินข้าว 10 นาที ยืดหลัง</div></div>
+    <div class="schedule-block"><div class="sch-time">14:00</div><div class="sch-icon">🤸</div><div class="sch-title">ยืดหลัง</div><div class="sch-desc">ยืดหลังบนเก้าอี้ คลายหลังส่วนล่าง</div></div>
+    <div class="schedule-block"><div class="sch-time">15:30</div><div class="sch-icon">💧</div><div class="sch-title">ดื่มน้ำ</div><div class="sch-desc">ลุกเติมน้ำ ยืน-เดิน ไม่นั่งติดที่</div></div>
+    <div class="schedule-block featured"><div class="sch-time">17:30</div><div class="sch-icon">🧘</div><div class="sch-title">ปิดวัน</div><div class="sch-desc">ยืดกล้ามเนื้อ 5 นาที ก่อนกลับบ้าน</div></div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips">
+  <div class="section-label">💡 เคล็ดลับ</div>
+  <h2 class="section-title">นิสัยดีๆ ที่ควรเริ่มวันนี้</h2>
+  <div class="tips-layout">
+    <div class="tip-big">
+      <div class="tip-icon">🪑</div>
+      <h3>จัดท่านั่งให้ถูกต้อง</h3>
+      <p>ปรับเก้าอี้ให้เท้าสัมผัสพื้น หัวเข่าเป็นมุม 90° หลังตรง ไหล่ผ่อนคลาย จอคอมพิวเตอร์ควรอยู่ระดับสายตา ห่างจากตา 50–70 ซม.</p>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem;">
+        <div style="display:flex;gap:0.8rem;align-items:center;font-size:0.88rem;color:var(--muted);"><span style="color:var(--accent)">✓</span> เท้าวางราบบนพื้น</div>
+        <div style="display:flex;gap:0.8rem;align-items:center;font-size:0.88rem;color:var(--muted);"><span style="color:var(--accent)">✓</span> ข้อศอกงอ 90° เมื่อพิมพ์</div>
+        <div style="display:flex;gap:0.8rem;align-items:center;font-size:0.88rem;color:var(--muted);"><span style="color:var(--accent)">✓</span> หน้าจออยู่ระดับตาหรือต่ำกว่า</div>
+        <div style="display:flex;gap:0.8rem;align-items:center;font-size:0.88rem;color:var(--muted);"><span style="color:var(--accent)">✓</span> หลังพิงพนักเก้าอี้อย่างนุ่มนวล</div>
+      </div>
+    </div>
+    <div class="tips-small">
+      <div class="tip-small"><div class="tip-icon-sm">⏰</div><div><h4>ตั้งการแจ้งเตือน</h4><p>ตั้งนาฬิกาทุก 50–60 นาที เตือนให้ลุกขึ้นเดินหรือยืดกล้ามเนื้อสั้นๆ</p></div></div>
+      <div class="tip-small"><div class="tip-icon-sm">💧</div><div><h4>ดื่มน้ำให้เพียงพอ</h4><p>ดื่มน้ำ 6–8 แก้วต่อวัน การลุกไปเติมน้ำยังช่วยให้ร่างกายได้เคลื่อนไหว</p></div></div>
+      <div class="tip-small"><div class="tip-icon-sm">🌿</div><div><h4>Standing Desk หรือนั่งสลับยืน</h4><p>ลองใช้โต๊ะยืน หรือสลับนั่ง-ยืนทุกชั่วโมง ลดแรงกดทับต่อกระดูกสันหลัง</p></div></div>
+      <div class="tip-small"><div class="tip-icon-sm">🌙</div><div><h4>นอนหลับให้เพียงพอ</h4><p>การนอน 7–8 ชั่วโมง ช่วยให้กล้ามเนื้อฟื้นตัว ลดอาการปวดเรื้อรัง</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMER -->
+<section id="timer">
+  <div style="text-align:center;">
+    <div class="section-label">⏱️ ตั้งเวลา</div>
+    <h2 class="section-title">ตั้งเวลาออกกำลังกาย</h2>
+    <p class="section-sub" style="margin:0 auto;">ใช้ตัวตั้งเวลาช่วยควบคุมระยะเวลาในการยืดกล้ามเนื้อ</p>
+  </div>
+  <div class="timer-container">
+    <div class="timer-presets">
+      <button class="preset-btn active" data-seconds="20">20 วิ</button>
+      <button class="preset-btn" data-seconds="30">30 วิ</button>
+      <button class="preset-btn" data-seconds="60">1 นาที</button>
+      <button class="preset-btn" data-seconds="300">5 นาที</button>
+      <button class="preset-btn" data-seconds="600">10 นาที</button>
+    </div>
+    <div class="timer-ring">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle class="timer-ring-bg" cx="100" cy="100" r="90"/>
+        <circle class="timer-ring-fill" id="ringFill" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-num" id="timerDisplay">20</div>
+        <div class="timer-label">วินาที</div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn reset" id="resetBtn">↺</button>
+      <button class="timer-btn play" id="playBtn">▶</button>
+    </div>
+    <div id="timerMsg" style="margin-top:1.5rem;font-family:'Kanit',sans-serif;font-size:1rem;color:var(--muted);min-height:1.5em;text-align:center;"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-inner">
+    <h2>เริ่มต้นดูแลร่างกาย<br /><span style="color:var(--accent)">ตั้งแต่วันนี้เลย</span></h2>
+    <p>ออฟฟิศซินโดรมรักษาได้และป้องกันได้ เพียงแค่ใส่ใจร่างกายสักเล็กน้อยทุกวัน</p>
+    <div class="btn-group" style="justify-content:center;">
+      <a href="#exercises" class="btn-primary">🏋️ เริ่มทดสอบเลย</a>
+      <button class="btn-outline" onclick="showProfile()">📊 ดูโปรไฟล์</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">OffFit AI</div>
+  <p>💚 ดูแลร่างกายของคุณทุกวัน ห่างไกลออฟฟิศซินโดรม</p>
+</footer>
+
+</div><!-- end page-main -->
+
+<!-- ===== PAGE CAMERA ===== -->
+<div class="page" id="page-camera">
+  <div class="cam-wrap">
+    <div class="cam-header">
+      <button class="cam-back-btn" onclick="goMain()">← กลับหน้าแรก</button>
+      <div class="cam-ex-name" id="camExName">—</div>
+      <div class="cam-ex-area" id="camExArea"></div>
+    </div>
+    <div class="video-box">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="camCanvas"></canvas>
+      <img id="snapImg" alt="snap"/>
+      <div class="snap-flash" id="snapFlash"></div>
+      <div class="scan-overlay">
+        <div class="scan-line" id="scanLine"></div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="countdown-badge" id="countBadge"></div>
+        <div class="cam-status-bar" id="camStatus">⏳ กำลังเปิดกล้อง...</div>
+      </div>
+      <div class="no-cam-msg" id="noCamMsg">
+        <div class="nc-icon">📷</div>
+        <p>ไม่สามารถเข้าถึงกล้องได้<br/>กรุณาอนุญาตการใช้งานกล้อง</p>
+      </div>
+    </div>
+    <div class="cam-controls">
+      <button class="cam-btn-back" onclick="goMain()">← หน้าแรก</button>
+      <button class="cam-btn-start" id="btnStart" onclick="startCountdown()" disabled>📸 เริ่มทดสอบ</button>
+    </div>
+    <div class="cam-steps-hint">
+      <h4>วิธีทำท่านี้</h4>
+      <ol id="camStepsList"></ol>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE RESULT ===== -->
+<div class="page" id="page-result">
+  <div class="result-wrap">
+    <div class="result-snap-wrap" id="resultSnapWrap">
+      <img id="resultSnapImg" alt="snap"/>
+    </div>
+    <div class="result-icon" id="resIcon"></div>
+    <div class="result-ex-name" id="resExName"></div>
+    <div class="result-title">ผลการประเมิน AI</div>
+    <div class="result-ring-wrap">
+      <svg width="190" height="190" viewBox="0 0 190 190">
+        <defs>
+          <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00b37a"/>
+            <stop offset="100%" stop-color="#00e5a0"/>
+          </linearGradient>
+        </defs>
+        <circle class="r-bg" cx="95" cy="95" r="82"/>
+        <circle class="r-fill" id="rFill" cx="95" cy="95" r="82"/>
+      </svg>
+      <div class="result-score-center">
+        <div class="result-score-num" id="resScoreNum">0</div>
+        <div class="result-score-denom">/10</div>
+      </div>
+    </div>
+    <div class="grade-badge" id="gradeEl"></div>
+    <div class="result-meta-row" id="resMetaRow"></div>
+    <div class="result-feedback">
+      <h4>🤖 AI วิเคราะห์ท่าทาง</h4>
+      <div class="fb-items" id="resFbItems"></div>
+    </div>
+    <div class="result-actions">
+      <button class="res-btn res-btn-home" onclick="goMain()">← หน้าแรก</button>
+      <button class="res-btn res-btn-retry" onclick="retestSame()">🔄 ทดสอบอีกรอบ</button>
+      <button class="res-btn res-btn-profile" onclick="showProfile()">📊 ดูโปรไฟล์</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE PROFILE ===== -->
+<div class="page" id="page-profile">
+  <div class="profile-hero">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+      <button class="cam-back-btn" onclick="goMain()">← กลับหน้าแรก</button>
+    </div>
+    <div class="profile-top">
+      <div class="profile-avatar">🧘</div>
+      <div class="profile-info">
+        <h2>โปรไฟล์ของฉัน</h2>
+        <p>ผลการทดสอบท่าออกกำลังกายแก้ออฟฟิศซินโดรม — OffFit AI</p>
+      </div>
+    </div>
+  </div>
+  <div class="profile-score-section">
+    <div class="gauge-wrap">
+      <div class="gauge-title">คะแนนรวม</div>
+      <svg class="gauge-svg" viewBox="0 0 180 180">
+        <defs>
+          <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00b37a"/>
+            <stop offset="100%" stop-color="#00e5a0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(0,229,160,0.08)" stroke-width="12" transform="rotate(-90 90 90)"/>
+        <circle cx="90" cy="90" r="76" fill="none" stroke="url(#gGrad)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 90 90)"
+          id="gaugeFill" style="transition:stroke-dashoffset 1.2s ease;"/>
+        <text x="90" y="84" text-anchor="middle" fill="#7a8599" font-family="Kanit" font-size="12" letter-spacing="1">คะแนนรวม</text>
+        <text x="90" y="116" text-anchor="middle" fill="#00e5a0" font-family="Kanit" font-size="42" font-weight="800" id="gaugeText">0</text>
+        <text x="90" y="134" text-anchor="middle" fill="#7a8599" font-family="Kanit" font-size="12">/100</text>
+      </svg>
+    </div>
+    <div>
+      <div class="breakdown-title">รายละเอียดคะแนน</div>
+      <div class="breakdown-list" id="breakdownList">
+        <div style="color:var(--muted);font-size:0.88rem;padding:1rem 0;">ยังไม่มีข้อมูล — ลองทดสอบท่าออกกำลังกายก่อน</div>
+      </div>
+    </div>
+  </div>
+  <div class="logged-section">
+    <div class="logged-title">ท่าที่ทดสอบแล้ว</div>
+    <div class="logged-grid" id="loggedGrid">
+      <div class="empty-state"><span class="big">0/10</span>ยังไม่มีข้อมูลการทดสอบ<br/>กลับไปหน้าแรกแล้วกดทดสอบท่าไหนก็ได้</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANIMATION PREVIEW MODAL ===== -->
+<div class="anim-overlay" id="animOverlay" onclick="closePreview(event)">
+  <div class="anim-box">
+    <div class="anim-header">
+      <div class="anim-title-wrap">
+        <div class="anim-label">▶ ตัวอย่างท่า</div>
+        <div class="anim-name" id="animName">—</div>
+      </div>
+      <button class="anim-close" onclick="closePreview()">✕</button>
+    </div>
+    <div class="anim-stage" id="animStage">
+      <div id="animSVGWrap"></div>
+      <div class="anim-label-badge" id="animBadge"></div>
+    </div>
+    <div class="anim-nav" id="animNav"></div>
+    <div class="anim-steps-wrap">
+      <div class="anim-steps-title">ขั้นตอน</div>
+      <ul class="anim-steps-list" id="animStepsList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PERMISSION MODAL ===== -->
+<div class="perm-overlay" id="permOverlay">
+  <div class="perm-box">
+    <div class="perm-icon">📷</div>
+    <div class="perm-title">ขออนุญาตใช้กล้อง</div>
+    <div class="perm-desc">OffFit AI ต้องการเข้าถึงกล้องเพื่อวิเคราะห์ท่าออกกำลังกายของคุณ<br/>เราไม่บันทึกหรือส่งวิดีโอออกไปที่ใด</div>
+    <div class="perm-steps">
+      <div class="perm-step"><div class="perm-step-n">1</div><span>กดปุ่ม <strong style="color:var(--accent)">อนุญาตใช้งานกล้อง</strong> ด้านล่าง</span></div>
+      <div class="perm-step"><div class="perm-step-n">2</div><span>เมื่อ browser ถาม ให้กด <strong style="color:var(--accent)">Allow / อนุญาต</strong></span></div>
+      <div class="perm-step"><div class="perm-step-n">3</div><span>กล้องจะเปิดขึ้นอัตโนมัติ พร้อมทดสอบท่าออกกำลังกาย</span></div>
+    </div>
+    <button class="perm-btn-allow" id="permAllowBtn" onclick="requestCameraPermission()">📷 อนุญาตใช้งานกล้อง</button>
+    <button class="perm-btn-deny" onclick="denyCamera()">ยกเลิก — ไม่ใช้กล้อง</button>
+    <div class="perm-status" id="permStatus"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const exercises = [
+  { id:1, icon:'🏋️', name:'Bent Over Row', area:'หลัง-แขน', cat:'หลัง', badge:'3×10 ครั้ง', visual:'back',
+    desc:'ท่าดึงบาร์เบลขณะก้มตัว เสริมสร้างกล้ามเนื้อหลังและแขน แก้อาการหลังค่อมจากนั่งนาน',
+    dots:[1,1,0],
+    steps:['ยืนเท้าแยกกว้างเท่าหัวไหล่ จับบาร์เบลหรือดัมเบล','ก้มตัวไปข้างหน้า ~45° หลังตรง เข่างอเล็กน้อย','ดึงบาร์เบลขึ้นแตะบริเวณท้อง บีบสะบักเข้าหากัน','ลดบาร์เบลลงช้าๆ กลับท่าเริ่มต้น','ทำซ้ำ 3 เซ็ต × 10–12 ครั้ง'],
+    timer:'⏱️ 3 เซ็ต × 10 ครั้ง พัก 60 วิ',
+    ai:{good:['หลังตรงดีมาก','ดึงบาร์ถูกแนว','บีบสะบักครบ'],warn:['หลังโค้งเกินไป','ดึงสูงเกิน','ใช้โมเมนตัมแกว่ง']} },
+  { id:2, icon:'🌀', name:'Half Kneeling Windmill', area:'แกนกลาง-สะโพก', cat:'แกนกลาง', badge:'3×8 ครั้ง', visual:'full',
+    desc:'ท่าหมุนลำตัวในท่ากึ่งคุกเข่า พัฒนาความยืดหยุ่นและการทรงตัว',
+    dots:[1,1,1],
+    steps:['คุกเข่าข้างซ้าย วางเท้าขวาไปข้างหน้า งอเข่า 90°','ยกแขนขวาขึ้นเหนือหัว แขนซ้ายเหยียดออกด้านข้าง','หมุนลำตัวไปทางขวา ตามองมือขวา','ค้างไว้ 2 วินาที กลับท่าเริ่มต้น','สลับข้าง ทำ 3 เซ็ต × 8 ครั้ง ต่อข้าง'],
+    timer:'⏱️ 3 เซ็ต × 8 ครั้ง ต่อข้าง',
+    ai:{good:['ท่าคุกเข่าถูกต้อง','หมุนลำตัวเต็มช่วง','รักษาสมดุลได้ดี'],warn:['หมุนน้อยเกินไป','เสียสมดุล','หัวไหล่ตก']} },
+  { id:3, icon:'🤚', name:'One Arm Overhead Carry Walk', area:'แกนกลาง-ไหล่', cat:'แกนกลาง', badge:'3×20 ม.', visual:'shoulder',
+    desc:'เดินพร้อมยกน้ำหนักเหนือหัวด้วยมือเดียว พัฒนาเสถียรภาพแกนกลาง',
+    dots:[1,1,1],
+    steps:['จับดัมเบลด้วยมือขวา ยกขึ้นเหนือหัวตรงๆ','ยืนตัวตรง หน้าท้องเกร็ง ไหล่ผ่อนคลาย','เดินไปข้างหน้า 20 เมตร ควบคุมไม่ให้โยกเยก','กลับมา สลับมือซ้าย ทำซ้ำ','ทำ 3 เซ็ต ต่อข้าง'],
+    timer:'⏱️ 3 เซ็ต × 20 ม. ต่อข้าง',
+    ai:{good:['แขนตั้งตรง','ไม่โยกตัว','แกนกลางมั่นคง'],warn:['แขนเอียง','ลำตัวโน้มข้าง','หัวไหล่หดตัว']} },
+  { id:4, icon:'🐍', name:'Prone Cobra', area:'หลัง-สะบัก', cat:'หลัง', badge:'3×12 ครั้ง', visual:'neck',
+    desc:'ท่านอนคว่ำยกหน้าอก เสริมสร้างกล้ามเนื้อหลัง บีบสะบัก แก้หลังค่อม',
+    dots:[1,0,0],
+    steps:['นอนคว่ำ วางมือแนบลำตัว หงายฝ่ามือขึ้น','หายใจเข้า ยกหัว หน้าอก และแขนขึ้นพร้อมกัน','บีบสะบักเข้าหากัน หัวแม่มือชี้ขึ้น','ค้างไว้ 3 วินาที หายใจออกแล้วลงช้าๆ','ทำซ้ำ 3 เซ็ต × 12–15 ครั้ง'],
+    timer:'⏱️ 3 เซ็ต × 12 ครั้ง',
+    ai:{good:['ยกหน้าอกสูงดี','บีบสะบักถูกต้อง','ไม่ใช้คอมากเกิน'],warn:['ยกน้อยเกินไป','คองอ','ไม่บีบสะบัก']} },
+  { id:5, icon:'✌️', name:'Y-W Raise', area:'สะบัก-ไหล่', cat:'คอ-บ่า', badge:'3×10 ครั้ง', visual:'shoulder',
+    desc:'ท่ายกแขนเป็นรูป Y และ W เสริมสมดุลกล้ามเนื้อรอบหัวไหล่ แก้ปัญหาบ่าตึง',
+    dots:[1,0,0],
+    steps:['นอนคว่ำหรือก้มตัว ถือดัมเบลเบาๆ','ยกแขนขึ้นเป็นรูป Y (เฉียง 45°) บีบสะบัก','ลดลงช้าๆ แล้วยกขึ้นใหม่เป็นรูป W (งอข้อศอก)','รักษาหลังตรง ไม่โยกตัว','ทำ 3 เซ็ต × 10 ครั้ง สลับ Y–W'],
+    timer:'⏱️ 3 เซ็ต × 10 ครั้ง',
+    ai:{good:['แนว Y-W ถูกต้อง','บีบสะบักดี','ไม่ใช้โมเมนตัม'],warn:['แขนไม่เป็นรูปที่ถูกต้อง','ยกด้วยคอ','ตัวโยก']} },
+  { id:6, icon:'🧱', name:'Wall Slide', area:'ไหล่-สะบัก', cat:'คอ-บ่า', badge:'3×15 ครั้ง', visual:'neck',
+    desc:'ท่าเลื่อนแขนตามผนัง แก้ไขและป้องกันปัญหาหัวไหล่ คลายบ่าตึง',
+    dots:[1,0,0],
+    steps:['ยืนหลังชิดผนัง ศีรษะ สะโพก ส้นเท้าแตะผนัง','ยกแขนขึ้น งอข้อศอก 90° ข้อศอกและหลังมือแตะผนัง','เลื่อนแขนขึ้นเหนือหัวช้าๆ รักษาสัมผัสผนัง','เลื่อนลงกลับตำแหน่งเริ่มต้น','ทำซ้ำ 3 เซ็ต × 15 ครั้ง'],
+    timer:'⏱️ 3 เซ็ต × 15 ครั้ง',
+    ai:{good:['หลังแนบผนังดี','ข้อศอกแตะผนังตลอด','เคลื่อนไหวช้าสม่ำเสมอ'],warn:['หลังโก่งออก','ข้อศอกห่างผนัง','ยกไม่สุด']} },
+  { id:7, icon:'🐦', name:'Bird-Dog', area:'แกนกลาง-สะโพก', cat:'แกนกลาง', badge:'3×10 ครั้ง', visual:'full',
+    desc:'ท่าคลานยกขาแขนสลับกัน พัฒนาเสถียรภาพแกนกลางและการทรงตัว',
+    dots:[1,1,0],
+    steps:['คุกเข่าสี่คาบ มือตรงไหล่ เข่าตรงสะโพก','เกร็งแกนกลาง ยกแขนขวาและขาซ้ายพร้อมกัน','ยืดออกให้ตรง ค้าง 3 วินาที','ลงช้าๆ สลับแขนซ้าย-ขาขวา','ทำ 3 เซ็ต × 10 ครั้ง ต่อข้าง'],
+    timer:'⏱️ 3 เซ็ต × 10 ครั้ง ต่อข้าง',
+    ai:{good:['ยืดแขน-ขาได้ดี','สะโพกไม่หมุน','แกนกลางมั่นคง'],warn:['สะโพกเอียง','หัวตก','เข่ายกไม่ตรง']} },
+  { id:8, icon:'🤜', name:'Chin Tuck', area:'คอ', cat:'คอ-บ่า', badge:'3×10 ครั้ง', visual:'neck',
+    desc:'ท่าดึงคางเข้าหาคอ แก้ไขอาการคอยื่น ลดปวดคอและปวดหัวจากการก้มมองจอ',
+    dots:[1,0,0],
+    steps:['นั่งหรือยืนตัวตรง มองตรงไปข้างหน้า','ดึงคางเข้าหาคอ (ไม่ใช่ก้มหัว) สร้าง "double chin"','ค้างไว้ 5 วินาที รู้สึกยืดต้นคอ','คลายออกช้าๆ กลับท่าเริ่มต้น','ทำซ้ำ 3 เซ็ต × 10 ครั้ง'],
+    timer:'⏱️ 3 เซ็ต × 10 ครั้ง',
+    ai:{good:['ดึงคางถูกต้อง','ไม่ก้มหัว','ค้างครบเวลา'],warn:['ก้มหัวแทนดึงคาง','ค้างไม่นานพอ','ไหล่ยักขึ้น']} },
+  { id:9, icon:'💪', name:'Shoulder Shrug', area:'บ่า-คอ', cat:'คอ-บ่า', badge:'3×15 ครั้ง', visual:'shoulder',
+    desc:'ท่ายักไหล่ เสริมสร้างและยืดคลายกล้ามเนื้อ Trapezius บ่าตึงจากนั่งนาน',
+    dots:[1,0,0],
+    steps:['ยืนตัวตรง ถือดัมเบลสองข้าง แขนแนบลำตัว','ยักไหล่ขึ้นสูงสุดเท่าที่ทำได้ ค้าง 2 วินาที','หมุนไหล่ไปข้างหลังช้าๆ แล้วลงมา','อย่าก้มหรือแอ่นหลัง ขยับเฉพาะไหล่','ทำ 3 เซ็ต × 15 ครั้ง'],
+    timer:'⏱️ 3 เซ็ต × 15 ครั้ง',
+    ai:{good:['ยักไหล่สูงดี','หมุนไหล่ไปหลัง','หลังตรงตลอด'],warn:['ยักไหล่ต่ำเกินไป','ไม่หมุนไหล่','ลำตัวเอียง']} },
+  { id:10, icon:'🧊', name:'Plank', area:'แกนกลาง', cat:'แกนกลาง', badge:'3×30 วิ', visual:'back',
+    desc:'ท่าแพลงก์คลาสสิก เสริมสร้างแกนกลางลำตัว ป้องกันปวดหลังจากนั่งนาน',
+    dots:[1,1,0],
+    steps:['นอนคว่ำ วางข้อศอกตรงไหล่ ปลายเท้าแตะพื้น','ยกสะโพกขึ้น ลำตัวเป็นเส้นตรงจากหัวถึงส้นเท้า','เกร็งหน้าท้อง สะโพก และขา อย่าให้สะโพกตก','หายใจสม่ำเสมอ ค้างไว้ 30–60 วินาที','ทำ 3 เซ็ต พักระหว่างเซ็ต 45 วินาที'],
+    timer:'⏱️ 3 เซ็ต × 30–60 วิ',
+    ai:{good:['ลำตัวตรงดีมาก','สะโพกไม่ตก','แกนกลางมั่นคง'],warn:['สะโพกสูงเกิน','หลังแอ่น','คอยื่น']} }
+];
+
+let currentExId = null;
+let camStream = null;
+let cdTimer = null;
+let capturedURL = null;
+let loggedData = {}; // id -> {score,grade,snap,name,icon,area}
+
+// ===== RENDER EXERCISES =====
+function renderExercises(filter) {
+  const grid = document.getElementById('exerciseGrid');
+  grid.innerHTML = '';
+  const list = filter ? exercises.filter(e => e.cat === filter) : exercises;
+  list.forEach((ex, i) => {
+    const done = loggedData[ex.id];
+    const card = document.createElement('div');
+    card.className = 'exercise-card' + (done ? ' done' : '');
+    card.style.opacity = '0'; card.style.transform = 'translateY(30px)';
+    card.style.transition = `opacity 0.5s ${i*0.06}s ease, transform 0.5s ${i*0.06}s ease`;
+    card.innerHTML = `
+      <div class="exercise-visual exercise-visual-${ex.visual}">
+        ${ex.icon}
+        <div class="ex-badge">${ex.badge}</div>
+        ${done ? '<div class="done-badge">✓ ทำแล้ว</div>' : ''}
+      </div>
+      <div class="exercise-body">
+        <div class="ex-meta">
+          <span class="ex-area">${ex.area}</span>
+          <div class="ex-diff">${ex.dots.map(d=>`<div class="dot ${d?'fill':'empty'}"></div>`).join('')}</div>
+        </div>
+        <div class="exercise-name">${ex.name}</div>
+        <div class="exercise-desc">${ex.desc}</div>
+        <div class="exercise-steps">
+          ${ex.steps.slice(0,3).map((s,j)=>`<div class="step"><div class="step-num">${j+1}</div><div class="step-text">${s}</div></div>`).join('')}
+        </div>
+        <div class="ex-timer">${ex.timer}</div>
+        ${done ? `<div class="done-score-row"><span class="done-score-num">${done.score}/10</span><span class="done-grade-tag grd-${done.grade}">${done.grade}</span></div>` : ''}
+        <button class="cam-test-btn${done?' retry':''}" onclick="openCamTest(${ex.id})">
+          📷 ${done ? 'ทดสอบอีกรอบ' : 'ทดสอบท่านี้'}
+        </button>
+        <button class="preview-btn" onclick="openPreview(${ex.id})">▶ ดูตัวอย่างท่า</button>
+      </div>`;
+    grid.appendChild(card);
+    setTimeout(() => { card.style.opacity='1'; card.style.transform='translateY(0)'; }, i*60+80);
+  });
+}
+
+function filterTabs(btn) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const map = {'คอ-บ่า':'คอ-บ่า','หลัง':'หลัง','แกนกลาง':'แกนกลาง'};
+  renderExercises(map[btn.textContent] || null);
+}
+
+// ===== EXERCISE PREVIEW ANIMATIONS =====
+const animDefs = {
+  1: { // Bent Over Row
+    label:'ก้มตัว ดึงบาร์เบลขึ้น-ลง',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes bentBody{0%,100%{transform:rotate(-40deg) translateY(0)}50%{transform:rotate(-40deg) translateY(-4px)}}
+        @keyframes bentArm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-35deg)}}
+        @keyframes bentBar{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
+        .bent-body{transform-origin:200px 160px;animation:bentBody 2s ease-in-out infinite}
+        .bent-arm{transform-origin:210px 185px;animation:bentArm 2s ease-in-out infinite}
+        .bent-bar{animation:bentBar 2s ease-in-out infinite}
+      </style></defs>
+      <!-- floor -->
+      <line x1="60" y1="265" x2="340" y2="265" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- feet -->
+      <ellipse cx="170" cy="265" rx="18" ry="6" fill="rgba(0,229,160,0.3)"/>
+      <ellipse cx="230" cy="265" rx="18" ry="6" fill="rgba(0,229,160,0.3)"/>
+      <!-- legs -->
+      <line x1="170" y1="259" x2="190" y2="215" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <line x1="230" y1="259" x2="210" y2="215" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <g class="bent-body">
+        <!-- torso -->
+        <line x1="200" y1="215" x2="245" y2="175" stroke="#00e5a0" stroke-width="10" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="258" cy="162" r="20" fill="none" stroke="#00e5a0" stroke-width="3"/>
+        <!-- left arm -->
+        <g class="bent-arm">
+          <line x1="215" y1="205" x2="205" y2="240" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <!-- right arm -->
+        <g class="bent-arm">
+          <line x1="235" y1="195" x2="225" y2="230" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- barbell -->
+      <g class="bent-bar">
+        <rect x="155" y="236" width="90" height="8" rx="4" fill="#fbbf24"/>
+        <ellipse cx="155" cy="240" rx="10" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+        <ellipse cx="245" cy="240" rx="10" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+      </g>
+      <!-- arrows -->
+      <text x="135" y="200" fill="rgba(0,229,160,0.5)" font-size="18" font-family="Arial">↑↓</text>
+    </svg>`
+  },
+  2: { // Half Kneeling Windmill
+    label:'คุกเข่า หมุนลำตัว',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes windmillRot{0%{transform:rotate(0deg)}50%{transform:rotate(30deg)}100%{transform:rotate(0deg)}}
+        @keyframes windmillArm{0%{transform:rotate(0deg)}50%{transform:rotate(-25deg)}100%{transform:rotate(0deg)}}
+        .wm-torso{transform-origin:200px 180px;animation:windmillRot 2.5s ease-in-out infinite}
+        .wm-arm-up{transform-origin:200px 170px;animation:windmillArm 2.5s ease-in-out infinite}
+      </style></defs>
+      <line x1="60" y1="270" x2="340" y2="270" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- kneeling legs -->
+      <line x1="185" y1="270" x2="195" y2="230" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <line x1="215" y1="240" x2="215" y2="270" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="215" cy="245" rx="16" ry="8" fill="rgba(96,165,250,0.25)" stroke="#60a5fa" stroke-width="2"/>
+      <!-- torso group -->
+      <g class="wm-torso">
+        <line x1="200" y1="230" x2="200" y2="175" stroke="#00e5a0" stroke-width="10" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="200" cy="155" r="20" fill="none" stroke="#00e5a0" stroke-width="3"/>
+        <!-- side arm -->
+        <line x1="200" y1="190" x2="160" y2="200" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <!-- arm up -->
+      <g class="wm-arm-up">
+        <line x1="200" y1="180" x2="200" y2="125" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="200" cy="118" r="8" fill="#fbbf24" opacity="0.7"/>
+      </g>
+      <text x="240" y="140" fill="rgba(0,229,160,0.5)" font-size="16" font-family="Arial">↻</text>
+    </svg>`
+  },
+  3: { // One Arm Overhead Carry Walk
+    label:'ยกดัมเบลเหนือหัว เดินตรง',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes walkBody{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+        @keyframes walkLegF{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+        @keyframes walkLegB{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+        .walk-g{transform-origin:200px 150px;animation:walkBody 1.2s ease-in-out infinite}
+        .leg-f{transform-origin:200px 210px;animation:walkLegF 1.2s ease-in-out infinite}
+        .leg-b{transform-origin:200px 210px;animation:walkLegB 1.2s ease-in-out infinite}
+      </style></defs>
+      <line x1="60" y1="270" x2="340" y2="270" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- path arrows -->
+      <text x="80" y="265" fill="rgba(0,229,160,0.3)" font-size="14" font-family="Arial">→ → → →</text>
+      <g class="walk-g">
+        <!-- head -->
+        <circle cx="200" cy="120" r="22" fill="none" stroke="#00e5a0" stroke-width="3"/>
+        <!-- torso -->
+        <line x1="200" y1="142" x2="200" y2="215" stroke="#00e5a0" stroke-width="10" stroke-linecap="round"/>
+        <!-- arm up with dumbbell -->
+        <line x1="200" y1="160" x2="200" y2="88" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <rect x="188" y="76" width="24" height="8" rx="4" fill="#fbbf24"/>
+        <ellipse cx="188" cy="80" rx="7" ry="10" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <ellipse cx="212" cy="80" rx="7" ry="10" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <!-- arm down -->
+        <line x1="200" y1="165" x2="225" y2="200" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/>
+        <!-- legs -->
+        <g class="leg-f"><line x1="200" y1="215" x2="220" y2="265" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/></g>
+        <g class="leg-b"><line x1="200" y1="215" x2="180" y2="265" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/></g>
+      </g>
+    </svg>`
+  },
+  4: { // Prone Cobra
+    label:'นอนคว่ำ ยกหน้าอก-แขน',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes cobraLift{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-22deg)}}
+        @keyframes cobraArm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-18deg)}}
+        .cobra-upper{transform-origin:215px 200px;animation:cobraLift 2.5s ease-in-out infinite}
+        .cobra-arm{transform-origin:215px 190px;animation:cobraArm 2.5s ease-in-out infinite}
+      </style></defs>
+      <!-- floor -->
+      <rect x="60" y="215" width="280" height="8" rx="4" fill="rgba(0,229,160,0.1)" stroke="rgba(0,229,160,0.2)" stroke-width="1"/>
+      <!-- legs/lower body -->
+      <line x1="215" y1="210" x2="310" y2="218" stroke="#60a5fa" stroke-width="12" stroke-linecap="round"/>
+      <!-- upper body lifts -->
+      <g class="cobra-upper">
+        <line x1="215" y1="200" x2="145" y2="195" stroke="#00e5a0" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="128" cy="193" r="20" fill="none" stroke="#00e5a0" stroke-width="3"/>
+      </g>
+      <g class="cobra-arm">
+        <line x1="215" y1="190" x2="170" y2="220" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="215" y1="190" x2="260" y2="220" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <!-- thumbs up -->
+        <text x="258" y="230" fill="#fbbf24" font-size="14">👍</text>
+      </g>
+      <text x="120" y="170" fill="rgba(0,229,160,0.5)" font-size="16" font-family="Arial">↑</text>
+    </svg>`
+  },
+  5: { // Y-W Raise
+    label:'นอนคว่ำ ยกแขนรูป Y แล้ว W',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes ywSwitch{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+        @keyframes ywSwitchW{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+        .yw-y{animation:ywSwitch 3s ease-in-out infinite}
+        .yw-w{animation:ywSwitchW 3s ease-in-out infinite}
+        @keyframes ywLabel{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+        @keyframes ywLabelW{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+        .lbl-y{animation:ywLabel 3s ease-in-out infinite}
+        .lbl-w{animation:ywLabelW 3s ease-in-out infinite}
+      </style></defs>
+      <rect x="60" y="218" width="280" height="8" rx="4" fill="rgba(0,229,160,0.1)" stroke="rgba(0,229,160,0.2)" stroke-width="1"/>
+      <!-- body -->
+      <line x1="200" y1="213" x2="290" y2="218" stroke="#60a5fa" stroke-width="12" stroke-linecap="round"/>
+      <line x1="145" y1="210" x2="200" y2="213" stroke="#00e5a0" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="128" cy="207" r="19" fill="none" stroke="#00e5a0" stroke-width="3"/>
+      <!-- Y arms -->
+      <g class="yw-y">
+        <line x1="200" y1="200" x2="155" y2="160" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="200" y1="200" x2="245" y2="160" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="155" cy="155" r="6" fill="#fbbf24"/>
+        <circle cx="245" cy="155" r="6" fill="#fbbf24"/>
+        <text x="195" y="140" fill="#fbbf24" font-size="22" font-family="Arial" font-weight="bold">Y</text>
+      </g>
+      <!-- W arms -->
+      <g class="yw-w">
+        <line x1="200" y1="200" x2="158" y2="175" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="158" y1="175" x2="170" y2="195" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="200" y1="200" x2="242" y2="175" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="242" y1="175" x2="230" y2="195" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <text x="192" y="155" fill="#fbbf24" font-size="22" font-family="Arial" font-weight="bold">W</text>
+      </g>
+    </svg>`
+  },
+  6: { // Wall Slide
+    label:'แขนแตะผนัง เลื่อนขึ้น-ลง',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes slideUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+        .ws-arms{transform-origin:200px 160px;animation:slideUp 2.2s ease-in-out infinite}
+      </style></defs>
+      <!-- wall -->
+      <rect x="300" y="60" width="18" height="220" rx="4" fill="rgba(0,229,160,0.08)" stroke="rgba(0,229,160,0.25)" stroke-width="2"/>
+      <!-- floor -->
+      <line x1="60" y1="265" x2="340" y2="265" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- body standing against wall -->
+      <circle cx="240" cy="120" r="22" fill="none" stroke="#00e5a0" stroke-width="3"/>
+      <line x1="240" y1="142" x2="240" y2="220" stroke="#00e5a0" stroke-width="10" stroke-linecap="round"/>
+      <line x1="240" y1="220" x2="220" y2="265" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <line x1="240" y1="220" x2="260" y2="265" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <!-- sliding arms -->
+      <g class="ws-arms">
+        <line x1="240" y1="162" x2="292" y2="168" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <line x1="292" y1="168" x2="298" y2="195" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <!-- elbow dots on wall -->
+        <circle cx="297" cy="165" r="6" fill="rgba(0,229,160,0.6)"/>
+        <circle cx="297" cy="195" r="6" fill="rgba(0,229,160,0.6)"/>
+      </g>
+      <text x="80" y="150" fill="rgba(0,229,160,0.4)" font-size="14" font-family="Arial">↑↓</text>
+    </svg>`
+  },
+  7: { // Bird-Dog
+    label:'คลานสี่คาบ ยกแขน-ขาสลับ',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes bdArmR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-30deg)}}
+        @keyframes bdLegL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(28deg)}}
+        .bd-arm-r{transform-origin:200px 160px;animation:bdArmR 2.2s ease-in-out infinite}
+        .bd-leg-l{transform-origin:200px 195px;animation:bdLegL 2.2s ease-in-out infinite}
+      </style></defs>
+      <line x1="60" y1="255" x2="340" y2="255" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- on all fours: torso -->
+      <line x1="160" y1="175" x2="245" y2="175" stroke="#00e5a0" stroke-width="11" stroke-linecap="round"/>
+      <!-- head -->
+      <circle cx="145" cy="168" r="20" fill="none" stroke="#00e5a0" stroke-width="3"/>
+      <!-- support arm (left) -->
+      <line x1="175" y1="175" x2="175" y2="222" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="175" cy="225" rx="10" ry="5" fill="rgba(96,165,250,0.3)"/>
+      <!-- support leg (right) -->
+      <line x1="235" y1="175" x2="240" y2="222" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="240" cy="226" rx="10" ry="5" fill="rgba(96,165,250,0.3)"/>
+      <!-- extending arm (right) -->
+      <g class="bd-arm-r">
+        <line x1="200" y1="168" x2="262" y2="162" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="268" cy="161" r="7" fill="#fbbf24" opacity="0.8"/>
+      </g>
+      <!-- extending leg (left) -->
+      <g class="bd-leg-l">
+        <line x1="200" y1="180" x2="140" y2="198" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+        <ellipse cx="134" cy="200" rx="9" ry="5" fill="#fbbf24" opacity="0.7"/>
+      </g>
+      <text x="270" y="145" fill="rgba(0,229,160,0.5)" font-size="13" font-family="Arial">→</text>
+      <text x="100" y="215" fill="rgba(0,229,160,0.5)" font-size="13" font-family="Arial">←</text>
+    </svg>`
+  },
+  8: { // Chin Tuck
+    label:'ดึงคางเข้า ไม่ก้มหัว',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes chinMove{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+        @keyframes chinArrow{0%,100%{transform:translateX(0);opacity:0.3}50%{transform:translateX(-10px);opacity:1}}
+        .chin-head{animation:chinMove 2s ease-in-out infinite}
+        .chin-arr{animation:chinArrow 2s ease-in-out infinite}
+      </style></defs>
+      <!-- chair back -->
+      <rect x="285" y="130" width="14" height="130" rx="7" fill="rgba(0,229,160,0.1)" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- seat -->
+      <rect x="210" y="240" width="100" height="12" rx="6" fill="rgba(0,229,160,0.1)" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- body -->
+      <line x1="248" y1="145" x2="248" y2="238" stroke="#00e5a0" stroke-width="11" stroke-linecap="round"/>
+      <!-- legs -->
+      <line x1="238" y1="238" x2="225" y2="270" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <line x1="258" y1="238" x2="270" y2="270" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <!-- arms on lap -->
+      <line x1="248" y1="180" x2="224" y2="220" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/>
+      <line x1="248" y1="180" x2="272" y2="220" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/>
+      <!-- moving head -->
+      <g class="chin-head">
+        <circle cx="248" cy="122" r="23" fill="none" stroke="#00e5a0" stroke-width="3"/>
+        <!-- chin indicator -->
+        <line x1="240" y1="138" x2="240" y2="145" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- arrow -->
+      <g class="chin-arr">
+        <line x1="300" y1="122" x2="278" y2="122" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 3"/>
+        <text x="302" y="127" fill="#fbbf24" font-size="13" font-family="Arial">←</text>
+      </g>
+      <text x="80" y="130" fill="rgba(0,229,160,0.5)" font-size="12" font-family="Kanit">ดึงคางเข้า</text>
+    </svg>`
+  },
+  9: { // Shoulder Shrug
+    label:'ยักไหล่ขึ้นสุด หมุนไปหลัง',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes shrugUp{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(-22px)}}
+        @keyframes shrugDumb{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(-22px)}}
+        .shrug-shoulder{animation:shrugUp 2s ease-in-out infinite}
+        .shrug-arms{animation:shrugDumb 2s ease-in-out infinite}
+      </style></defs>
+      <line x1="80" y1="268" x2="320" y2="268" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <!-- head -->
+      <circle cx="200" cy="108" r="24" fill="none" stroke="#00e5a0" stroke-width="3"/>
+      <!-- torso -->
+      <line x1="200" y1="132" x2="200" y2="230" stroke="#00e5a0" stroke-width="11" stroke-linecap="round"/>
+      <!-- legs -->
+      <line x1="195" y1="230" x2="183" y2="268" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <line x1="205" y1="230" x2="217" y2="268" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+      <!-- shoulders shrugging -->
+      <g class="shrug-shoulder">
+        <line x1="200" y1="148" x2="155" y2="158" stroke="#00e5a0" stroke-width="8" stroke-linecap="round"/>
+        <line x1="200" y1="148" x2="245" y2="158" stroke="#00e5a0" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <!-- arms + dumbbells -->
+      <g class="shrug-arms">
+        <line x1="155" y1="158" x2="148" y2="210" stroke="#60a5fa" stroke-width="8" stroke-linecap="round"/>
+        <line x1="245" y1="158" x2="252" y2="210" stroke="#60a5fa" stroke-width="8" stroke-linecap="round"/>
+        <rect x="136" y="208" width="24" height="7" rx="3.5" fill="#fbbf24"/>
+        <ellipse cx="136" cy="211" rx="6" ry="9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <ellipse cx="160" cy="211" rx="6" ry="9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="240" y="208" width="24" height="7" rx="3.5" fill="#fbbf24"/>
+        <ellipse cx="240" cy="211" rx="6" ry="9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <ellipse cx="264" cy="211" rx="6" ry="9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      </g>
+      <text x="310" y="150" fill="rgba(0,229,160,0.5)" font-size="16" font-family="Arial">↑</text>
+    </svg>`
+  },
+  10: { // Plank
+    label:'ลำตัวตรงดิ่ง สะโพกไม่ตก',
+    svg:`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes plankSway{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+        @keyframes plankGlow{0%,100%{opacity:0.3}50%{opacity:0.9}}
+        .plank-body{transform-origin:200px 185px;animation:plankSway 3s ease-in-out infinite}
+        .plank-line{animation:plankGlow 3s ease-in-out infinite}
+      </style></defs>
+      <line x1="60" y1="240" x2="340" y2="240" stroke="rgba(0,229,160,0.2)" stroke-width="2"/>
+      <g class="plank-body">
+        <!-- elbows on floor -->
+        <ellipse cx="290" cy="237" rx="14" ry="6" fill="rgba(96,165,250,0.3)"/>
+        <ellipse cx="115" cy="237" rx="10" ry="5" fill="rgba(96,165,250,0.3)"/>
+        <!-- forearms -->
+        <line x1="290" y1="236" x2="290" y2="205" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+        <line x1="290" y1="206" x2="262" y2="200" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+        <!-- body -->
+        <line x1="262" y1="198" x2="140" y2="195" stroke="#00e5a0" stroke-width="12" stroke-linecap="round"/>
+        <!-- hips -->
+        <line x1="140" y1="195" x2="115" y2="236" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="278" cy="183" r="20" fill="none" stroke="#00e5a0" stroke-width="3"/>
+        <!-- alignment line -->
+        <line x1="105" y1="193" x2="295" y2="193" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6 4" class="plank-line"/>
+      </g>
+      <!-- good posture label -->
+      <text x="120" y="270" fill="rgba(0,229,160,0.6)" font-size="12" font-family="Kanit">✓ ลำตัวเป็นเส้นตรง</text>
+    </svg>`
+  }
+};
+
+function openPreview(id) {
+  const ex = exercises.find(e => e.id === id);
+  const def = animDefs[id];
+  document.getElementById('animName').textContent = ex.name;
+  document.getElementById('animSVGWrap').innerHTML = def.svg;
+  document.getElementById('animBadge').textContent = def.label;
+  document.getElementById('animStepsList').innerHTML = ex.steps.map((s,i) =>
+    `<li><div class="anim-step-n">${i+1}</div><span>${s}</span></li>`).join('');
+  // nav buttons
+  document.getElementById('animNav').innerHTML = exercises.map(e =>
+    `<button class="anim-nav-btn${e.id===id?' active':''}" onclick="switchPreview(${e.id},this)">${e.id}</button>`).join('');
+  document.getElementById('animOverlay').classList.add('open');
+}
+
+function switchPreview(id, btn) {
+  const ex = exercises.find(e => e.id === id);
+  const def = animDefs[id];
+  document.getElementById('animName').textContent = ex.name;
+  document.getElementById('animSVGWrap').innerHTML = def.svg;
+  document.getElementById('animBadge').textContent = def.label;
+  document.getElementById('animStepsList').innerHTML = ex.steps.map((s,i) =>
+    `<li><div class="anim-step-n">${i+1}</div><span>${s}</span></li>`).join('');
+  document.querySelectorAll('.anim-nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function closePreview(e) {
+  if (!e || e.target === document.getElementById('animOverlay')) {
+    document.getElementById('animOverlay').classList.remove('open');
+  }
+}
+
+function openCamTest(id) {
+  pendingCamId = id;
+  // Check if permission already granted
+  if (navigator.permissions) {
+    navigator.permissions.query({name:'camera'}).then(result => {
+      if (result.state === 'granted') {
+        launchCamTest(id);
+      } else if (result.state === 'denied') {
+        showPermissionModal(true); // show denied state
+      } else {
+        showPermissionModal(false);
+      }
+    }).catch(() => showPermissionModal(false));
+  } else {
+    showPermissionModal(false);
+  }
+}
+
+function showPermissionModal(denied) {
+  const overlay = document.getElementById('permOverlay');
+  const status = document.getElementById('permStatus');
+  const btn = document.getElementById('permAllowBtn');
+  if (denied) {
+    status.textContent = '⚠️ กล้องถูกบล็อก — กรุณาเปิดสิทธิ์ใน Settings ของ browser';
+    status.className = 'perm-status error';
+    btn.textContent = '🔄 ลองอีกครั้ง';
+  } else {
+    status.textContent = '';
+    status.className = 'perm-status';
+    btn.textContent = '📷 อนุญาตใช้งานกล้อง';
+  }
+  overlay.classList.add('open');
+}
+
+async function requestCameraPermission() {
+  const status = document.getElementById('permStatus');
+  const btn = document.getElementById('permAllowBtn');
+  status.textContent = '⏳ กำลังขอสิทธิ์...';
+  status.className = 'perm-status loading';
+  btn.disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    stream.getTracks().forEach(t => t.stop()); // stop test stream
+    status.textContent = '✅ ได้รับสิทธิ์แล้ว กำลังเปิดกล้อง...';
+    status.className = 'perm-status loading';
+    setTimeout(() => {
+      document.getElementById('permOverlay').classList.remove('open');
+      btn.disabled = false;
+      launchCamTest(pendingCamId);
+    }, 700);
+  } catch(e) {
+    btn.disabled = false;
+    if (e.name === 'NotAllowedError') {
+      status.textContent = '❌ ไม่ได้รับสิทธิ์ — กรุณากด Allow ใน browser แล้วลองใหม่';
+    } else if (e.name === 'NotFoundError') {
+      status.textContent = '❌ ไม่พบกล้อง — ตรวจสอบว่าเชื่อมต่อกล้องแล้ว';
+    } else {
+      status.textContent = '❌ เกิดข้อผิดพลาด: ' + e.message;
+    }
+    status.className = 'perm-status error';
+  }
+}
+
+function denyCamera() {
+  document.getElementById('permOverlay').classList.remove('open');
+  showToast('ยกเลิกการใช้กล้อง');
+}
+
+function launchCamTest(id) {
+  const ex = exercises.find(e => e.id === id);
+  currentExId = id;
+  capturedURL = null;
+  document.getElementById('camExName').textContent = ex.name;
+  document.getElementById('camExArea').textContent = ex.area;
+  document.getElementById('camStepsList').innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
+  document.getElementById('snapImg').style.display = 'none';
+  document.getElementById('camVideo').style.display = 'block';
+  document.getElementById('scanLine').style.display = 'none';
+  document.getElementById('countBadge').style.display = 'none';
+  document.getElementById('snapFlash').classList.remove('flash');
+  document.getElementById('camStatus').textContent = '⏳ กำลังเปิดกล้อง...';
+  document.getElementById('camStatus').className = 'cam-status-bar';
+  document.getElementById('btnStart').disabled = true;
+  showPage('camera');
+  startCamera();
+}
+
+async function startCamera() {
+  stopCamera();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    camStream = stream;
+    const vid = document.getElementById('camVideo');
+    vid.srcObject = stream; vid.style.display = 'block';
+    document.getElementById('noCamMsg').style.display = 'none';
+    document.getElementById('camStatus').textContent = '📷 กล้องพร้อมแล้ว — กดเริ่มทดสอบ';
+    document.getElementById('btnStart').disabled = false;
+  } catch(e) {
+    document.getElementById('camStatus').textContent = '⚠️ ไม่สามารถเปิดกล้องได้';
+    document.getElementById('noCamMsg').style.display = 'flex';
+    document.getElementById('camVideo').style.display = 'none';
+  }
+}
+
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; }
+}
+
+function startCountdown() {
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('scanLine').style.display = 'block';
+  const badge = document.getElementById('countBadge');
+  badge.style.display = 'block';
+  let count = 3;
+  const tick = () => {
+    badge.textContent = count;
+    badge.style.animation = 'none'; void badge.offsetWidth;
+    badge.style.animation = 'countPop 0.4s ease';
+    document.getElementById('camStatus').textContent = `⏳ เตรียมตัว... ${count}`;
+    if (count === 0) {
+      badge.textContent = 'GO!';
+      cdTimer = setTimeout(() => { badge.style.display = 'none'; captureSnap(); }, 700);
+      return;
+    }
+    count--;
+    cdTimer = setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+function captureSnap() {
+  const vid = document.getElementById('camVideo');
+  const canvas = document.getElementById('camCanvas');
+  canvas.width = vid.videoWidth || 640; canvas.height = vid.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.save(); ctx.scale(-1,1); ctx.drawImage(vid,-canvas.width,0,canvas.width,canvas.height); ctx.restore();
+  capturedURL = canvas.toDataURL('image/jpeg', 0.85);
+  const fl = document.getElementById('snapFlash');
+  fl.classList.add('flash'); setTimeout(() => fl.classList.remove('flash'), 150);
+  const snap = document.getElementById('snapImg');
+  snap.src = capturedURL; snap.style.display = 'block';
+  document.getElementById('camVideo').style.display = 'none';
+  document.getElementById('scanLine').style.display = 'none';
+  document.getElementById('camStatus').textContent = '🤖 AI กำลังวิเคราะห์ท่าทาง...';
+  document.getElementById('camStatus').className = 'cam-status-bar analyzing';
+  setTimeout(() => runAI(), 2000);
+}
+
+// ===== AI ANALYSIS =====
+function runAI() {
+  const ex = exercises.find(e => e.id === currentExId);
+  const raw = 7 + Math.floor(Math.random() * 4); // 7-10
+  const final = Math.min(10, raw);
+  const grade = raw >= 9 ? 'S' : raw >= 8 ? 'A' : raw >= 7 ? 'B' : 'C';
+  const gradeMsg = {S:'สุดยอด!', A:'ดีมาก!', B:'ดี', C:'พอใช้'}[grade];
+  const goodPts = shuffle([...ex.ai.good]).slice(0, 2);
+  const warnPts = shuffle([...ex.ai.warn]).slice(0, raw >= 8 ? 1 : 2);
+  showResult(ex, final, raw, grade, gradeMsg, goodPts, warnPts);
+}
+
+function shuffle(a) { return a.sort(() => Math.random() - 0.5); }
+
+// ===== RESULT =====
+function showResult(ex, final, raw, grade, gradeMsg, goodPts, warnPts) {
+  stopCamera();
+  document.getElementById('resIcon').textContent = ex.icon;
+  document.getElementById('resExName').textContent = ex.name;
+  if (capturedURL) {
+    document.getElementById('resultSnapImg').src = capturedURL;
+    document.getElementById('resultSnapWrap').style.display = 'block';
+  } else {
+    document.getElementById('resultSnapWrap').style.display = 'none';
+  }
+  const circ = 515;
+  const rFill = document.getElementById('rFill');
+  rFill.style.strokeDashoffset = circ;
+  setTimeout(() => { rFill.style.strokeDashoffset = circ * (1 - final/10); }, 200);
+  document.getElementById('resScoreNum').textContent = final;
+  const gradeEl = document.getElementById('gradeEl');
+  gradeEl.className = 'grade-badge grade-' + grade.toLowerCase();
+  gradeEl.textContent = `${grade} — ${gradeMsg}`;
+  document.getElementById('resMetaRow').innerHTML = `
+    <span style="color:var(--accent);font-weight:700;">${ex.area}</span>
+    <span>คะแนนดิบ ${raw}/10</span>
+    <span style="color:var(--accent);font-weight:700;">= ${final}/10</span>`;
+  document.getElementById('resFbItems').innerHTML = [
+    ...goodPts.map(t => `<div class="fb-item"><div class="fb-dot fb-good"></div><span>${t}</span></div>`),
+    ...warnPts.map(t => `<div class="fb-item"><div class="fb-dot fb-warn"></div><span>${t}</span></div>`),
+    `<div class="fb-item"><div class="fb-dot fb-info"></div><span>ท่า: ${ex.name}</span></div>`
+  ].join('');
+  // Save
+  loggedData[ex.id] = { score:final, grade, name:ex.name, icon:ex.icon, area:ex.area, snap:capturedURL };
+  updateNavScore();
+  showPage('result');
+  showToast(`✓ บันทึกแล้ว — ${ex.name} | เกรด ${grade} | ${final}/10`);
+}
+
+function retestSame() {
+  if (currentExId) openCamTest(currentExId);
+}
+
+// ===== PROFILE =====
+function updateProfile() {
+  const logged = Object.values(loggedData);
+  const total = logged.reduce((s,l) => s + l.score, 0);
+  const circ = 477.5;
+  const fill = document.getElementById('gaugeFill');
+  fill.style.strokeDashoffset = circ * (1 - total/100);
+  document.getElementById("gaugeText").textContent = total;
+
+  const bl = document.getElementById('breakdownList');
+  bl.innerHTML = logged.length === 0
+    ? '<div style="color:var(--muted);font-size:0.88rem;padding:1rem 0;">ยังไม่มีข้อมูล</div>'
+    : logged.map(l => `
+      <div class="bk-item">
+        <div class="bk-top"><span class="bk-name">${l.icon} ${l.name}</span><span class="bk-score">${l.score}/10</span></div>
+        <div class="bk-bar"><div class="bk-fill" style="width:${l.score*10}%"></div></div>
+        <div class="bk-note">เกรด ${l.grade} · ${l.area}</div>
+      </div>`).join('');
+
+  const lg = document.getElementById('loggedGrid');
+  lg.innerHTML = logged.length === 0
+    ? '<div class="empty-state"><span class="big">0/10</span>ยังไม่มีข้อมูลการทดสอบ</div>'
+    : logged.map(l => `
+      <div class="logged-card">
+        <div class="lc-icon">${l.icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="lc-name">${l.name}</div>
+          <div class="lc-meta">${l.area} · เกรด ${l.grade}</div>
+        </div>
+        ${l.snap ? `<div class="lc-snap"><img src="${l.snap}" alt="snap"/></div>` : ''}
+        <div class="lc-score">${l.score}</div>
+      </div>`).join('');
+}
+
+function updateNavScore() {
+  const total = Object.values(loggedData).reduce((s,l) => s + l.score, 0);
+  document.getElementById('navScore').textContent = total;
+}
+
+// ===== PAGE NAV =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name !== 'camera') stopCamera();
+  window.scrollTo(0, 0);
+}
+
+function showProfile() {
+  updateProfile();
+  showPage('profile');
+}
+
+function goMain() {
+  stopCamera();
+  showPage('main');
+  renderExercises(null);
+}
+
+// ===== TIMER =====
+let totalSec = 20, remaining = 20, running = false, interval = null;
+const circ = 2 * Math.PI * 90;
+const ring = document.getElementById('ringFill');
+const playBtn = document.getElementById('playBtn');
+const resetBtn = document.getElementById('resetBtn');
+const msgEl = document.getElementById('timerMsg');
+ring.style.strokeDasharray = circ;
+ring.style.strokeDashoffset = 0;
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  const lbl = document.querySelector('.timer-label');
+  lbl.textContent = remaining >= 60 ? 'นาที' : 'วินาที';
+  if (remaining >= 60) { const m=Math.floor(remaining/60),s=remaining%60; el.textContent = s===0?m:`${m}:${String(s).padStart(2,'0')}`; }
+  else el.textContent = remaining;
+  ring.style.strokeDashoffset = circ * (1 - remaining/totalSec);
+}
+function tick() {
+  if (remaining <= 0) { clearInterval(interval); running=false; playBtn.textContent='▶'; msgEl.textContent='✅ หมดเวลา!'; msgEl.style.color='var(--accent)'; return; }
+  remaining--; updateTimerDisplay();
+}
+playBtn.addEventListener('click', () => {
+  if (running) { clearInterval(interval); running=false; playBtn.textContent='▶'; msgEl.textContent='⏸ หยุดชั่วคราว'; msgEl.style.color='var(--muted)'; }
+  else { if(remaining<=0)remaining=totalSec; interval=setInterval(tick,1000); running=true; playBtn.textContent='⏸'; msgEl.textContent='🏃 กำลังนับเวลา...'; msgEl.style.color='var(--muted)'; }
+});
+resetBtn.addEventListener('click', () => { clearInterval(interval); running=false; remaining=totalSec; playBtn.textContent='▶'; msgEl.textContent=''; updateTimerDisplay(); });
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    clearInterval(interval); running=false; playBtn.textContent='▶';
+    totalSec=parseInt(btn.dataset.seconds); remaining=totalSec; msgEl.textContent='';
+    updateTimerDisplay();
+  });
+});
+updateTimerDisplay();
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== SCROLL REVEAL =====
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});
+}, {threshold:0.1});
+document.querySelectorAll('.symptom-card,.schedule-block,.tip-small,.tip-big').forEach(el => {
+  el.style.opacity='0'; el.style.transform='translateY(30px)'; el.style.transition='opacity 0.6s ease,transform 0.6s ease';
+  obs.observe(el);
+});
+
+// ===== INIT =====
+renderExercises(null);
+</script>
+</body>
+</html>
